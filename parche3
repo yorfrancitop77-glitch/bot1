@@ -1,0 +1,21 @@
+import shutil
+
+p = 'cmds/sticker/sticker.ts'
+shutil.copy(p, p + '.bak2')
+s = open(p, encoding='utf-8').read()
+
+if 'WM_VIDEO_SAUDIO' in s:
+    print('Ya estaba aplicado, no cambie nada.')
+else:
+    marca = "      } else if (/video/.test(mime)) {"
+    if marca not in s:
+        print('No encontre el punto donde pegar. No cambie nada.')
+    else:
+        nuevo = """      } else if (/video/.test(mime) && m.command === 'wm') {
+        // WM_VIDEO_SAUDIO
+        const saudio = (await import('./saudio.ts')).default
+        return saudio.run({ sock, m, args })
+""" + marca
+        s = s.replace(marca, nuevo, 1)
+        open(p, 'w', encoding='utf-8').write(s)
+        print('Listo, .wm sobre un video ahora hace sticker con audio.')

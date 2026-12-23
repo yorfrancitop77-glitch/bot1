@@ -1,0 +1,12 @@
+p = 'cmds/sticker/sticker.ts'
+s = open(p, encoding='utf-8').read()
+marca = "      const raw = quoted.message || {}\n"
+linea = "      try { const orig = await m.getQuotedObj(); console.log('DEBUG_RAW', JSON.stringify(orig?.message || orig, (k, v) => (v && v.type === 'Buffer') ? '[buffer]' : (typeof v === 'string' && v.length > 80 ? v.slice(0, 80) + '...' : v), 2)) } catch (e) { console.log('DEBUG_RAW_ERROR', String(e)) }\n"
+if 'DEBUG_RAW' in s:
+    print('Ya estaba puesto.')
+elif marca not in s:
+    print('No encontre el punto. No cambie nada.')
+else:
+    s = s.replace(marca, linea + marca, 1)
+    open(p, 'w', encoding='utf-8').write(s)
+    print('Listo, depuracion 2 puesta.')

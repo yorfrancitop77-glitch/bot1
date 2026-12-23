@@ -1,0 +1,12 @@
+p = 'cmds/sticker/sticker.ts'
+s = open(p, encoding='utf-8').read()
+marca = "      const raw = quoted.message || {}\n"
+linea = "      console.log('DEBUG_STICKER', JSON.stringify({ keysQuoted: Object.keys(quoted || {}), keysMsg: Object.keys(quoted.message || {}), mime, msgKeys: Object.keys(quoted.msg || {}) }, null, 2))\n"
+if 'DEBUG_STICKER' in s:
+    print('Ya estaba puesto.')
+elif marca not in s:
+    print('No encontre el punto. No cambie nada.')
+else:
+    s = s.replace(marca, linea + marca, 1)
+    open(p, 'w', encoding='utf-8').write(s)
+    print('Listo, depuracion puesta.')

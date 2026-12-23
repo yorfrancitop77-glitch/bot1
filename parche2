@@ -1,0 +1,17 @@
+import shutil
+
+p = 'cmds/sticker/saudio.ts'
+shutil.copy(p, p + '.bak')
+s = open(p, encoding='utf-8').read()
+
+viejo = "fps=8,scale=512:512:force_original_aspect_ratio=decrease,pad=512:512:(ow-iw)/2:(oh-ih)/2:color=#00000000"
+nuevo = "fps=10,scale=512:512:force_original_aspect_ratio=increase,crop=512:512"
+
+if nuevo in s:
+    print('Ya estaba aplicado, no cambie nada.')
+elif viejo not in s:
+    print('No encontre la linea a cambiar. No cambie nada.')
+else:
+    s = s.replace(viejo, nuevo, 1)
+    open(p, 'w', encoding='utf-8').write(s)
+    print('Listo, saudio ahora llena el cuadrado.')

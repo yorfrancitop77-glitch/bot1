@@ -1,0 +1,58 @@
+import shutil
+
+p = 'cmds/sticker/sticker.ts'
+shutil.copy(p, p + '.bak')
+s = open(p, encoding='utf-8').read()
+
+imports = "import crypto from 'crypto'\nimport { prepareWAMessageMedia, downloadContentFromMessage } from '@whiskeysockets/baileys'\n"
+
+bloque = """      const raw = quoted.message || {}
+      const stk = raw.audioStickerMessage?.message?.stickerMessage || raw.stickerMessage
+      const aud = stk?.audioMessage || raw.audioStickerMessage?.message?.audioMessage
+
+      if (stk && aud) {
+        const dl = async (msg, type) => {
+          const stream = await downloadContentFromMessage(msg, type)
+          let buf = Buffer.from([])
+          for await (const chunk of stream) buf = Buffer.concat([buf, chunk])
+          return buf
+        }
+        const webpBuf = await dl(stk, 'sticker')
+        const audioBuf = await dl(aud, 'audio')
+        const media = { mimetype: 'image/webp', data: webpBuf }
+        const metadata = { packname: pack, author: author, categories: [''] }
+        const stickerPath = await writeExif(media, metadata)
+
+        const prep = await prepareWAMessageMedia(
+          { sticker: fs.readFileSync(stickerPath), isAnimated: true },
+          { upload: sock.waUploadToServer }
+        )
+        const { audioMessage } = await prepareWAMessageMedia(
+          { audio: audioBuf, mimetype: 'audio/ogg; codecs=opus', ptt: true },
+          { upload: sock.waUploadToServer }
+        )
+        audioMessage.seconds = aud.seconds || 10
+        prep.stickerMessage.isAnimated = true
+        prep.stickerMessage.audioMessage = audioMessage
+        await sock.relayMessage(
+          m.chat,
+          { __proto__: prep, audioStickerMessage: { message: prep }, messageContextInfo: { messageSecret: crypto.randomBytes(32) } },
+          {}
+        )
+        fs.unlinkSync(stickerPath)
+        return
+      }
+
+"""
+
+if 'downloadContentFromMessage' in s:
+    print('Ya estaba aplicado, no cambie nada.')
+else:
+    marca = "      if (/image/.test(mime) || /webp/.test(mime)) {"
+    if marca not in s:
+        print('No encontre el punto donde pegar. No cambie nada.')
+    else:
+        s = imports + s
+        s = s.replace(marca, bloque + marca, 1)
+        open(p, 'w', encoding='utf-8').write(s)
+        print('Listo, cambio aplicado.')
